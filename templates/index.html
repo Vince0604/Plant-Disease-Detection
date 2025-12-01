@@ -1,74 +1,182 @@
-<html>
 {% extends 'base.html' %}
+
 {% block pagetitle %}
 AI Engine
 {% endblock pagetitle %}
 
 {% block body %}
-<div>
+<div class="ai-section py-5">
     <div class="container">
-        <!-- For demo purpose -->
-        <div class="row mb-5 text-center text-white">
-            <div class="col-lg-10 mx-auto">
-                <h1 class="display-4" style="padding-top: 2%;font-weight: 400;color: rgb(4, 54, 4);"><b>Detect Disease</b></h1>
-            </div>
-        </div>
-        <!-- End -->
-        <div class="row ">
-            <div class="col mx-auto col-sm-12 col-md-6 col-lg-6">
-                <div class="p-5 bg-white shadow rounded-lg" style="height: 100%; margin-bottom: 5%;">
 
-                    <h5><b>Why is it necessary to detect disease in plant ?</b></h5>
-                    <p>Plant diseases affect the growth of their respective species. In addition, some research gaps are
-                        identified from which to obtain greater transparency for detecting diseases in plants, even
-                        before their symptoms appear clearly.
-                        diagnosis is one of the most important aspects of a plant pathologist's training. Without proper
-                        identification of the disease and the disease-causing agent, disease control measures can be a
-                        waste of time and money and can lead to further plant losses. Proper disease diagnosis is
-                        necessary.
+        <!-- Hero Section -->
+        <div class="text-center mb-5">
+            <h1 class="display-5 fw-bold text-success">Fog-Based Realtime Plant Health Monitoring</h1>
+            <p class="text-muted fs-6">
+                Real-time AI-powered diagnosis with prevention tips & supplement recommendations.
+            </p>
+        </div>
+
+        <!-- Main Dashboard Layout -->
+        <div class="row g-4">
+
+            <!-- Left Column: Video + History -->
+            <div class="col-lg-6 d-flex flex-column">
+                <!-- Live Video Card -->
+                <div class="card shadow-lg mb-4" style="height: 400px; overflow: hidden;">
+                    <div class="card-header bg-success text-white text-center fw-bold">📷 Live Camera Feed</div>
+                    <div class="card-body p-0 d-flex justify-content-center align-items-center bg-dark">
+                        <video id="video" autoplay playsinline 
+                               style="max-width: 100%; max-height: 100%; border-radius: 0;"></video>
+                    </div>
+                </div>
+
+                <!-- Detection History Card -->
+                <div class="card shadow-lg flex-grow-1" style="min-height: 300px; max-height: 350px; overflow-y: auto;">
+                    <div class="card-header bg-primary text-white text-center fw-bold">📜 Detection History</div>
+                    <ul id="history-list" class="list-group list-group-flush">
+                        <li class="list-group-item text-muted">No detections yet...</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Right Column: Predictions -->
+            <div class="col-lg-6">
+                <div class="row g-4">
+
+                    <!-- Prediction Cards -->
+                    <div class="col-12">
+                        <div class="card shadow-sm p-4 h-100 border-success border-2">
+                            <h6 class="fw-bold text-success mb-2">🩺 Disease</h6>
+                            <p id="pred-disease" class="fs-6 text-danger mb-0">Waiting...</p>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="card shadow-sm p-4 h-100 border-success border-2">
+                            <h6 class="fw-bold text-success mb-2">📖 Description</h6>
+                            <p id="pred-desc" class="text-muted mb-0">Waiting...</p>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="card shadow-sm p-4 h-100 border-success border-2">
+                            <h6 class="fw-bold text-success mb-2">🌍 Prevention</h6>
+                            <p id="pred-prevent" class="text-muted mb-0">Waiting...</p>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="card shadow-sm p-4 h-100 border-success border-2 text-center">
+                            <h6 class="fw-bold text-success mb-2">💊 Supplement</h6>
+                            <p id="pred-supplement" class="text-muted mb-0">Waiting...</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Info Section -->
+        <div class="row justify-content-center mt-5">
+            <div class="col-lg-10">
+                <div class="card shadow-lg p-4 text-center">
+                    <h5 class="fw-bold mb-3">🌱 Why is it necessary to detect plant diseases?</h5>
+                    <p class="text-muted">
+                        Plant diseases can drastically affect crop health and farmer livelihood.
+                        Detecting diseases early helps prevent major losses and ensures sustainable farming.
+                        With AI, you get <strong>instant insights</strong> and <strong>actionable care tips</strong> for healthier plants.
                     </p>
                 </div>
             </div>
-            <div class="col mx-auto col-sm-12 col-md-6 col-lg-6">
-                <div class="p-5 bg-white shadow rounded-lg" style="height: 100%;">
-                    <h6 class="text-center mb-4 text-muted">
-                        Simply upload your plant's leaf image and then see the magic of AI.
-                    </h6>
-                    <!-- Default bootstrap file upload-->
-
-                    <form action="/submit" method="POST" enctype="multipart/form-data">
-                        <div class="custom-file overflow-hidden mb-4" style="padding-bottom: 20%;">
-                            <input type="file" id="actual-btn" hidden name="image" />
-                            <label for="actual-btn"  style="background-image: linear-gradient(300deg, #ff5c4d, #ff4d4d); color: white">Choose File</label>
-                            <span id="file-chosen" style="color:black">No file chosen</span>
-                        </div>
-
-                        <!-- End -->
-
-
-
-                        <!-- Custom bootstrap upload file-->
-                        <center>
-                            <a class="mx-2"><button type="submit" class="btn btn-outline-success">Submit</button></a>
-                        </center>
-                    </form>
-                    <!-- End -->
-
-                </div>
-            </div>
-          
         </div>
+
     </div>
 </div>
 
+<!-- Notifications -->
+<div id="notification-container" class="notification-container"></div>
+
+<style>
+    body { background: linear-gradient(135deg, #f0fff4, #ffffff); font-family: 'Segoe UI', sans-serif; }
+    .card { border-radius: 15px; }
+    .border-success { border-top-color: #28a745 !important; }
+    .notification-container { position: fixed; top: 20px; right: 20px; z-index: 1050; }
+    .notification {
+        background: white; border-left: 6px solid #28a745; padding: 12px 18px; margin-bottom: 10px; border-radius: 8px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        animation: slideIn 0.4s ease, fadeOut 0.5s ease 4s forwards;
+    }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes fadeOut { to { opacity: 0; transform: translateX(100%); } }
+</style>
+
 <script>
-    const actualBtn = document.getElementById('actual-btn');
+const video = document.getElementById("video");
+const predDisease = document.getElementById("pred-disease");
+const predDesc = document.getElementById("pred-desc");
+const predPrevent = document.getElementById("pred-prevent");
+const predSupplement = document.getElementById("pred-supplement");
+const notificationContainer = document.getElementById("notification-container");
+const historyList = document.getElementById("history-list");
+let lastDisease = "";
 
-    const fileChosen = document.getElementById('file-chosen');
+// Access camera
+navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => video.srcObject = stream)
+    .catch(err => alert("Camera access required"));
 
-    actualBtn.addEventListener('change', function () {
-        fileChosen.textContent = this.files[0].name
-    })
+// Canvas for capturing live frames
+const canvas = document.createElement("canvas");
+const ctx = canvas.getContext("2d");
+
+function captureAndSend() {
+    if (!video.videoWidth) return;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    canvas.toBlob(blob => {
+        const formData = new FormData();
+        formData.append("frame", blob, "frame.jpg");
+        fetch("/predict_frame", { method: "POST", body: formData })
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) return;
+                const disease = data.disease || "Not detected";
+                predDisease.textContent = disease;
+                predDesc.textContent = data.description || "-";
+                predPrevent.textContent = data.prevent || "-";
+                predSupplement.textContent = data.supplement || "-";
+
+                if (disease !== "Not detected" && disease !== lastDisease) {
+                    showNotification(`🩺 New disease detected: <strong>${disease}</strong>`);
+                    addToHistory(disease);
+                    lastDisease = disease;
+                }
+            })
+            .catch(err => console.error("Prediction error:", err));
+    }, "image/jpeg");
+}
+
+function showNotification(message) {
+    const n = document.createElement("div");
+    n.className = "notification";
+    n.innerHTML = message;
+    notificationContainer.appendChild(n);
+    setTimeout(() => n.remove(), 5000);
+}
+
+function addToHistory(disease) {
+    const now = new Date();
+    const li = document.createElement("li");
+    li.className = "list-group-item";
+    li.innerHTML =
+        `📅 <strong>${now.toLocaleDateString()}</strong> ⏰ <strong>${now.toLocaleTimeString()}</strong> - ${disease}`;
+    if (historyList.children[0].textContent.includes("No detections")) historyList.innerHTML = "";
+    historyList.prepend(li);
+}
+
+setInterval(captureAndSend, 3000);
 </script>
-
 {% endblock body %}

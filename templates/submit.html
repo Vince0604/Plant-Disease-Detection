@@ -1,93 +1,169 @@
 {% extends 'base.html' %}
-{% block pagetitle %}
-{{title}}
-{% endblock pagetitle %}
+{% block pagetitle %}{{ title }}{% endblock pagetitle %}
+
 {% block body %}
+<div class="container py-5">
 
-<div>
-  <div class="container">
-    <!-- For demo purpose -->
-    <div class="row mb-5 text-center text-white">
-      <div class="col-lg-7 mx-auto">
-        <h3 class="display-6" style="padding-top: 10%;font-weight: 400;color: rgb(33, 32, 35);""><b>{{title}}</b></h3>
-      </div>
-      <div class=" col-lg-5 mx-auto">
-        <div class="p-3 bg-white shadow rounded-lg" style="width: 50%; margin-top:5% ;margin-left: 25%;">
-          <img src={{image_url}} style="width: 100%;">
+    <!-- Page Title -->
+    <div class="row mb-5 text-center">
+        <div class="col-lg-12">
+            <h3 class="display-6 fw-bold" style="color: rgb(33,32,35);">{{ title }}</h3>
         </div>
     </div>
+
+    <!-- Live Camera Feed -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-8">
+            <div class="p-3 bg-white shadow rounded-lg">
+                <video id="video" autoplay playsinline
+                    class="rounded-4 border border-3 border-success shadow-sm w-100"></video>
+            </div>
+        </div>
     </div>
-    <center>
-   
 
-      </center>
-      <br>
-      <div class=" row ">
-        <div class="col mx-auto">
-          <div class="p-5 bg-white shadow rounded-lg" style="height: 95%;">
-
-            <h5><b>
-                {% if pred==3 or pred==5 or pred==7 or pred==11 or pred==15 or pred==18 or pred==20 or pred==23 or
-                pred==24 or pred==25 or pred==28 or pred==38 %}
-                Tips to Grow Healthy Plants :
-                {% else %}
-                Brief Descritpion :
-                {% endif %}
-              </b></h5>
-            <p id="content">{{desc}}
-            </p>
-          </div>
-        </div>
-      </div>
-      <div class="row">
-        <div class="col mx-auto">
-          <div class="p-5 bg-white shadow rounded-lg" style="height:95%">
-            <h5><b>
-                {% if pred==3 or pred==5 or pred==7 or pred==11 or pred==15 or pred==18 or pred==20 or pred==23 or
-                pred==24 or pred==25 or pred==28 or pred==38 %}
-                Benefits :
-                {% else %}
-                Prevent This Plant Disease By follow below steps :
-                {% endif %}
-              </b></h5>
-            <p>
-              {{prevent}}
-            </p>
-          </div>
+    <!-- AI Predictions -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-4">
+            <div class="p-4 bg-light shadow rounded-lg h-100">
+                <h5 class="fw-bold text-success">🩺 Disease</h5>
+                <p id="pred-disease" class="text-danger fs-5">Waiting...</p>
+            </div>
         </div>
 
-        {% if pred!=4 %}
-        <div class="col mx-auto"">
-        <div class=" p-5 bg-white shadow rounded-lg" style="height: 95%;">
-          <center>
-            <h5><b>
-                {% if pred==3 or pred==5 or pred==7 or pred==11 or pred==15 or pred==18 or pred==20 or pred==23 or
-                pred==24 or pred==25 or pred==28 or pred==38 %}
-                Fertilizer :
-                {% else %}
-                Supplements :
-                {% endif %}
-              </b></h5>
-            <br>
-            <img src={{simage}} width="200" height="250">
-            <br>
-            <br>
-            <h6 id="content">{{sname}}</h6>
-
-            <a target="_blank" href={{buy_link}}><button type="button" class="btn btn-success"
-                style="background-color: #05380b;">Buy Product</button></a>
-          </center>
+        <div class="col-md-6 col-lg-4">
+            <div class="p-4 bg-light shadow rounded-lg h-100">
+                <h5 class="fw-bold text-success">📖 Description / Tips</h5>
+                <p id="pred-desc" class="text-muted">Waiting...</p>
+            </div>
         </div>
-      </div>
-      {% endif %}
 
+        <div class="col-md-6 col-lg-4">
+            <div class="p-4 bg-light shadow rounded-lg h-100 text-center">
+                <h5 class="fw-bold text-success">💊 Supplement / Fertilizer</h5>
+                <p id="pred-supplement" class="text-muted">Waiting...</p>
+                <br>
+                <a id="buy-link" target="_blank">
+                    <button class="btn btn-success" style="background-color: #05380b;">Buy Product</button>
+                </a>
+            </div>
+        </div>
     </div>
-  </div>
+
+    <!-- Prevention / Benefits -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-10">
+            <div class="p-5 bg-white shadow rounded-lg">
+                <h5 class="fw-bold">Prevention / Benefits</h5>
+                <p id="pred-prevent" class="text-muted">Waiting...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detection History -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-10">
+            <div class="p-4 bg-white shadow rounded-lg">
+                <h5 class="fw-bold">📜 Detection History</h5>
+                <ul id="history-list" class="list-group list-group-flush">
+                    <li class="list-group-item text-muted">No detections yet...</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
 </div>
+
+<!-- Notifications -->
+<div id="notification-container" class="notification-container"></div>
+
+<style>
+    body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg,#f0fff4,#ffffff);}
+    .notification-container { position: fixed; top: 20px; right: 20px; z-index: 1050;}
+    .notification { background:white; border-left:6px solid #4CAF50; padding:12px 18px; margin-bottom:10px;
+        border-radius:8px; animation: slideIn 0.4s ease, fadeOut 0.5s ease 4s forwards;}
+    @keyframes slideIn { from {transform: translateX(100%); opacity:0;} to {transform: translateX(0); opacity:1;} }
+    @keyframes fadeOut { to {opacity:0; transform: translateX(100%);} }
+</style>
+
 <script>
-  function changeContent() {
-    var contentElement = document.getElementById('content');
-    contentElement.innerHTML = '{{hin}}'; 
-}
+    const video = document.getElementById("video");
+    const predDisease = document.getElementById("pred-disease");
+    const predDesc = document.getElementById("pred-desc");
+    const predPrevent = document.getElementById("pred-prevent");
+    const predSupplement = document.getElementById("pred-supplement");
+    const buyLink = document.getElementById("buy-link");
+    const notificationContainer = document.getElementById("notification-container");
+    const historyList = document.getElementById("history-list");
+
+    let lastDisease = "";
+
+    // Camera Access
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => video.srcObject = stream)
+        .catch(err => alert("Please allow camera access."));
+
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+
+    function captureAndSend() {
+        if (!video.videoWidth) return;
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob(blob => {
+            const formData = new FormData();
+            formData.append("frame", blob, "frame.jpg");
+
+            fetch("/predict_frame", { method: "POST", body: formData })
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.success) return;
+
+                    const disease = data.disease || "Not detected";
+
+                    predDisease.textContent = disease;
+                    predDesc.textContent = data.description || "No description";
+                    predPrevent.textContent = data.prevent || "No prevention info";
+                    predSupplement.textContent = data.supplement || "No supplement";
+
+                    if (data.buy_link) {
+                        buyLink.href = data.buy_link;
+                        buyLink.style.display = "inline-block";
+                    } else {
+                        buyLink.style.display = "none";
+                    }
+
+                    if (disease !== "Not detected" && disease !== lastDisease) {
+                        showNotification(`🩺 New disease detected: <strong>${disease}</strong>`);
+                        addToHistory(disease);
+                        lastDisease = disease;
+                    }
+                })
+                .catch(err => console.error("Prediction error:", err));
+        }, "image/jpeg");
+    }
+
+    function showNotification(message) {
+        const n = document.createElement("div");
+        n.className = "notification";
+        n.innerHTML = message;
+        notificationContainer.appendChild(n);
+        setTimeout(() => n.remove(), 5000);
+    }
+
+    function addToHistory(disease) {
+        const now = new Date();
+        const li = document.createElement("li");
+        li.className = "list-group-item";
+        li.innerHTML = `📅 <strong>${now.toLocaleDateString()}</strong> ⏰ <strong>${now.toLocaleTimeString()}</strong> - ${disease}`;
+        if (historyList.children[0] && historyList.children[0].textContent.includes("No detections"))
+            historyList.innerHTML = "";
+        historyList.prepend(li);
+    }
+
+    setInterval(captureAndSend, 3000); // every 3 seconds
 </script>
+
 {% endblock body %}
